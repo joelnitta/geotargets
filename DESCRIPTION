@@ -40,9 +40,11 @@ Imports:
     lifecycle,
     gdalraster (>= 2.0.0)
 Suggests: 
+    ape,
     crew (>= 0.9.2),
     knitr,
     ncmeta,
+    phylospatial,
     rmarkdown,
     sf,
     stars,

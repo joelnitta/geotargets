@@ -87,6 +87,7 @@ Below we show three examples of target factories:
 - `tar_terra_sds()`
 - `tar_terra_tiles()`
 - `tar_stars()`
+- `tar_phylospatial()`
 
 You would use these in place of `tar_target()` in your targets pipeline,
 e.g., when you are doing work with `terra` raster, vector, or raster
@@ -125,8 +126,8 @@ tar_dir({
   x
 })
 #> + terra_rast_example dispatched
-#> ✔ terra_rast_example completed [65ms, 8.52 kB]
-#> ✔ ended pipeline [383ms, 1 completed, 0 skipped]
+#> ✔ terra_rast_example completed [3ms, 8.52 kB]
+#> ✔ ended pipeline [91ms, 1 completed, 0 skipped]
 #> class       : SpatRaster 
 #> size        : 90, 95, 1  (nrow, ncol, nlyr)
 #> resolution  : 0.008333333, 0.008333333  (x, y)
@@ -166,8 +167,8 @@ tar_dir({
   x
 })
 #> + terra_vect_example dispatched
-#> ✔ terra_vect_example completed [72ms, 172.03 kB]
-#> ✔ ended pipeline [264ms, 1 completed, 0 skipped]
+#> ✔ terra_vect_example completed [23ms, 172.03 kB]
+#> ✔ ended pipeline [82ms, 1 completed, 0 skipped]
 #>  class       : SpatVector 
 #>  geometry    : polygons 
 #>  dimensions  : 12, 6  (geometries, attributes)
@@ -214,8 +215,8 @@ tar_dir({
   x
 })
 #> + raster_elevs dispatched
-#> ✔ raster_elevs completed [191ms, 37.90 kB]
-#> ✔ ended pipeline [470ms, 1 completed, 0 skipped]
+#> ✔ raster_elevs completed [57ms, 37.90 kB]
+#> ✔ ended pipeline [145ms, 1 completed, 0 skipped]
 #> class       : SpatRasterCollection 
 #> length      : 2 
 #> nrow        : 90, 115 
@@ -251,8 +252,8 @@ tar_dir({
   x
 })
 #> + test_stars dispatched
-#> ✔ test_stars completed [63ms, 49.90 kB]
-#> ✔ ended pipeline [275ms, 1 completed, 0 skipped]
+#> ✔ test_stars completed [20ms, 49.90 kB]
+#> ✔ ended pipeline [91ms, 1 completed, 0 skipped]
 #> stars object with 2 dimensions and 1 attribute
 #> attribute(s):
 #>             Min. 1st Qu. Median     Mean 3rd Qu. Max.
@@ -261,6 +262,62 @@ tar_dir({
 #>   from  to  offset  delta                       refsys point x/y
 #> x    1 111  288776  89.99 UTM Zone 25, Southern Hem... FALSE [x]
 #> y    1 111 9120761 -89.99 UTM Zone 25, Southern Hem... FALSE [y]
+```
+
+## `tar_phylospatial()`: targets with phylospatial objects
+
+``` r
+tar_dir({
+  # tar_dir() runs code from a temporary directory.
+  tar_script({
+    library(geotargets)
+    library(phylospatial)
+
+    list(
+      tar_phylospatial(
+        moss_ps,
+        {
+          comm <- terra::rast(
+            system.file("extdata", "moss_comm.tif",
+              package = "phylospatial"
+            )
+          )
+          tree <- ape::read.tree(
+            system.file("extdata", "moss_tree.nex",
+              package = "phylospatial"
+            )
+          )
+          phylospatial(comm, tree)
+        }
+      ),
+      tar_terra_rast(
+        diversity,
+        ps_diversity(moss_ps)
+      )
+    )
+  })
+
+  tar_make()
+  ps <- tar_read(moss_ps)
+  div <- tar_read(diversity)
+  
+  div
+})
+#> + moss_ps dispatched
+#> Community data type detected: probability
+#> ✔ moss_ps completed [263ms, 2.19 MB]
+#> + diversity dispatched
+#> ✔ diversity completed [10ms, 13.92 kB]
+#> ✔ ended pipeline [609ms, 2 completed, 0 skipped]
+#> class       : SpatRaster 
+#> size        : 36, 31, 4  (nrow, ncol, nlyr)
+#> resolution  : 30000, 30000  (x, y)
+#> extent      : -375000, 555000, -630000, 450000  (xmin, xmax, ymin, ymax)
+#> coord. ref. : +proj=aea +lat_0=0 +lon_0=-120 +lat_1=34 +lat_2=40.5 +x_0=0 +y_0=-4000000 +datum=NAD83 +units=m +no_defs 
+#> source      : diversity 
+#> names       :           PD,           PE,          CE,          RPE 
+#> min values  : 0.0001634507, 8.124399e-07, 0.001453222, 0.0002120359 
+#> max values  : 0.3439608514, 1.460558e-02, 9.620294571, 0.0018804325
 ```
 
 ## Code of Conduct

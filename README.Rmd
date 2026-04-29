@@ -79,6 +79,7 @@ We currently provide support for the `terra` package with `targets`. Below we sh
 - `tar_terra_sds()`
 - `tar_terra_tiles()`
 - `tar_stars()`
+- `tar_phylospatial()`
 
 You would use these in place of `tar_target()` in your targets pipeline, e.g., when you are doing work with `terra` raster, vector, or raster collection data.
 
@@ -209,6 +210,48 @@ tar_dir({
   tar_make()
   x <- tar_read(test_stars)
   x
+})
+```
+
+## `tar_phylospatial()`: targets with phylospatial objects
+
+```{r}
+#| label: tar-phylospatial
+tar_dir({
+  # tar_dir() runs code from a temporary directory.
+  tar_script({
+    library(geotargets)
+    library(phylospatial)
+
+    list(
+      tar_phylospatial(
+        moss_ps,
+        {
+          comm <- terra::rast(
+            system.file("extdata", "moss_comm.tif",
+              package = "phylospatial"
+            )
+          )
+          tree <- ape::read.tree(
+            system.file("extdata", "moss_tree.nex",
+              package = "phylospatial"
+            )
+          )
+          phylospatial(comm, tree)
+        }
+      ),
+      tar_terra_rast(
+        diversity,
+        ps_diversity(moss_ps)
+      )
+    )
+  })
+
+  tar_make()
+  ps <- tar_read(moss_ps)
+  div <- tar_read(diversity)
+  
+  div
 })
 ```
 
